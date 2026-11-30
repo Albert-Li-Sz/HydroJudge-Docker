@@ -8,7 +8,7 @@
 LANG=zh . <(curl https://hydro.ac/setup.sh) --judge
 ```
 
-该命令安装 Nix、Node.js、GCC、CPython、go-judge 沙箱和最新版 `@hydrooj/hydrojudge`；随后按官方文档的 `nix-env -iA` 方式补装 Java 21 与 PyPy 3。构建时对 HydroJudge 应用可靠性补丁，修复上游的重连问题（握手持续失败时重试次数逐轮翻倍、会话失效后不重新登录、单站登录失败阻塞其他站点）；上游源码变化时构建会失败，需重新审查补丁。容器运行时不使用 PM2，由镜像入口校验配置、启动沙箱和评测客户端。宿主机内核参数（如官方脚本设置的 `vm.swappiness = 1`）请在 Docker 宿主机上自行配置。
+该命令安装 Nix、Node.js、GCC、CPython、go-judge 沙箱和最新版 `@hydrooj/hydrojudge`；随后按官方文档的 `nix-env -iA` 方式补装 Java 21 与 PyPy 3。构建时对 HydroJudge 应用两项补丁：可靠性补丁修复上游的重连问题（握手持续失败时重试次数逐轮翻倍、会话失效后不重新登录、单站登录失败阻塞其他站点）；输出限制补丁让输出超限判为 OLE 而不是 RE，并保持至少 256 MiB 的文件复制上限。上游源码变化时构建会失败，需重新审查补丁。容器运行时不使用 PM2，由镜像入口校验配置、启动沙箱和评测客户端。宿主机内核参数（如官方脚本设置的 `vm.swappiness = 1`）请在 Docker 宿主机上自行配置。
 
 发布镜像：`ghcr.io/albert-li-sz/hydrojudge-docker:0.2.0`。
 

@@ -52,10 +52,11 @@ RUN set -eu; \
 # The installer's sample judge.yaml, PM2 state and empty site data directories
 # are unused: this image runs its own validated entrypoint instead of PM2.
 # /opt/judge-rootfs stays as a link so mount.yaml files from 0.1.x still work.
-# The reliability patch fixes upstream reconnect handling (per-site startup
-# retries, single reconnect timer, re-login after 401/403, session-bound
-# reporters) and versions the compiler cache. It verifies the reviewed source
-# hashes and fails the build when the installer brings a changed HydroJudge.
+# The output-limit patch reports sandbox output overflow as OLE instead of RE
+# and keeps regular-file copy-out at 256 MiB or more. The reliability patch
+# fixes upstream reconnect handling (per-site startup retries, single reconnect
+# timer, re-login after 401/403, session-bound reporters) and versions the
+# compiler cache. Both fail the build when the installer brings changed sources.
 # build-info/rootfs-path identifies the toolchain for compiler cache keys.
 WORKDIR /opt/hydrojudge
 COPY package.json ./
@@ -67,6 +68,7 @@ RUN set -eu; \
     yarn_global="$(yarn global dir)"; \
     ln -s "$yarn_global/node_modules" /opt/hydrojudge/node_modules; \
     node -e "require('/opt/hydrojudge/node_modules/js-yaml'); require('/opt/hydrojudge/node_modules/ws')"; \
+    node patches/hydrojudge-output-limit.cjs "$yarn_global/node_modules/@hydrooj/hydrojudge"; \
     node patches/hydrojudge-reliability.cjs "$yarn_global/node_modules/@hydrooj/hydrojudge"; \
     mkdir -p build-info; \
     readlink -f "$HOME/.nix-profile" > build-info/rootfs-path; \
