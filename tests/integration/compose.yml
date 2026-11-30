@@ -37,8 +37,9 @@ services:
       site:
         condition: service_healthy
     volumes:
+      # Like the production Compose file, each image uses its built-in sandbox
+      # mount configuration, so the 0.1.1 upgrade baseline keeps its own paths.
       - ../../.local-test/qa/judge.yaml:/config/judge.yaml:ro
-      - ../../config/mount.yaml:/config/mount.yaml:ro
       - test-cache:/var/cache/hydrojudge
 volumes:
   test-cache:
