@@ -1,6 +1,10 @@
-# Hydro 独立评测机本地测试报告
+# Hydro 独立评测机测试报告
 
-> 0.2.0 改用官方 `setup.sh --judge` 安装，HydroJudge、go-judge 与工具链版本随之变化，尚未完成原生 amd64 发布验证。已在 Apple Silicon 的 amd64 模拟容器中通过客户端回归测试：13 项客户端策略检查、多站点、握手失败、会话失效、握手 401、旧会话结果隔离及重试增长。下文记录的是 0.1.1 及更早版本的结果。
+## 0.2.0 原生 amd64 验证
+
+恢复 HydroJudge 4.1.0 的输出限制补丁后，原生 amd64 Ubuntu 24.04 验证通过了 54 项端到端评测、13 项客户端策略检查，以及客户端重连、真实编译缓存、沙箱和从 0.1.1 保留缓存卷升级的检查。标准输出、标准错误、持续输出和文件输出超限用例均得到 OLE，16 MiB 标准流限制下的 64 MiB 文件输出用例得到 AC。[原生 amd64 验证记录](https://github.com/Albert-Li-Sz/HydroJudge-Docker/actions/runs/46432716879)
+
+该次运行在所有验证通过后因作业超时中断镜像推送。后续发布运行及其验证附件见 [发布工作流](https://github.com/Albert-Li-Sz/HydroJudge-Docker/actions/workflows/publish.yml)。
 
 ## 0.1.1 发布验证
 

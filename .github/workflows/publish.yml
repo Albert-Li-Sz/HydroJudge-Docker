@@ -14,7 +14,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # The official installer can compile Nix dependencies when its binary cache is unavailable.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -66,8 +67,8 @@ jobs:
         run: |
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE:$VERSION"
-          docker push "$IMAGE:latest"
           docker push "$IMAGE:$REVISION_TAG"
+          docker push "$IMAGE:latest"
           docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' > .local-test/published-manifest.json
           python3 - <<'PY'
           import json, os
