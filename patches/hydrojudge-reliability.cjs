@@ -1,13 +1,14 @@
 'use strict';
 
-// Changes are deliberately tied to the reviewed 4.0.6 sources. An upstream
-// update must be reviewed rather than silently accepting a partial patch.
+// Changes are deliberately tied to reviewed sources. daemon.ts, hosts/hydro.ts
+// and task.ts are byte-identical in 4.0.6 and 4.1.0 (checked by SHA256 below).
+// An upstream update must be reviewed rather than silently accepting a partial patch.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const root = process.argv[2] || path.join(process.cwd(), 'node_modules', '@hydrooj', 'hydrojudge');
 const metadata = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-if (metadata.version !== '4.0.6') throw new Error(`Review reliability patches for HydroJudge ${metadata.version}`);
+if (!['4.0.6', '4.1.0'].includes(metadata.version)) throw new Error(`Review reliability patches for HydroJudge ${metadata.version}`);
 const expected = {
   'daemon.ts': 'c81b7b81638a138687200268f730d332a01bd06ac46348704dee1de3f18aa76a',
   'hosts/hydro.ts': 'e7306b18fd12501e4436b85b36033864442918a40f18d40fb75bfed771d2f3d9',
@@ -99,4 +100,4 @@ replace(task, "        span.setAttribute('lang', langId);", `        const rootf
 replace(task, 'const loc = join(this.folder, `_${type}.cache`);', 'const loc = join(this.folder, `_${type}.${cacheKey}.cache`);');
 replace(task, '            this.compileCache[type] = {\n                execute: result.execute,', '            this.compileCache[type] = {\n                cacheKey,\n                execute: result.execute,');
 for (const [name, source] of Object.entries(sources)) fs.writeFileSync(path.join(root, 'src', name), source);
-console.log('Patched HydroJudge 4.0.6 site lifecycle and versioned compiler cache');
+console.log(`Patched HydroJudge ${metadata.version} site lifecycle and versioned compiler cache`);

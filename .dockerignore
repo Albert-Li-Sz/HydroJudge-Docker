@@ -2,12 +2,11 @@
 **
 !Dockerfile
 !package.json
-!package-lock.json
 !nix/
 !nix/**
-!runtime/
-!runtime/**
 !patches/
 !patches/**
+!runtime/
+!runtime/**
 !config/
 !config/mount.yaml

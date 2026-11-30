@@ -1,5 +1,19 @@
 # 版本变更
 
+## 0.2.0 — 2026-11-30
+
+- 改用 Hydro 官方安装命令 `LANG=zh . <(curl https://hydro.ac/setup.sh) --judge` 在镜像构建时安装评测机，替代自行固定的 Nix 闭包、go-judge 二进制和 npm 锁文件。
+- HydroJudge 使用官方脚本安装的最新版本（构建时为 4.1.0），go-judge 和工具链来自官方脚本配置的 nixpkgs 频道；具体版本写入 `/opt/hydrojudge/build-info/`。
+- 安装后用 `nix-env -iA` 补装 Java 21（`jdk21_headless`）、PyPy 3、tini 及 findutils、grep、sed，并保留 `jar` 临时目录包装和沙箱用户名配置。
+- 可靠性补丁移植到 HydroJudge 4.1.0：被修改的 `daemon.ts`、`hosts/hydro.ts`、`task.ts` 与 4.0.6 逐字节相同，补丁继续校验源码 SHA256，上游变化时构建失败并要求重新审查。保留多站点独立重试、单一重连定时器、401/403 后重新登录、旧会话结果隔离和版本化编译缓存；缓存键的工具链标识改为官方 Nix profile 的实际路径。
+- 新增重试增长回归测试：未打补丁的 4.1.0 在握手持续被拒时重连次数逐轮翻倍（模拟 100 毫秒间隔下 8 秒 21844 次），补丁后每个重试间隔至多一次。
+- 删除 OLE 优先策略和文件复制上限补丁，改为上游行为；端到端套件中的相应期望保留为发布门槛。缓存升级验证改为从 0.1.1 升级，要求保留测试数据并重建旧版本编译缓存。
+- 沙箱挂载改为官方脚本生成的 `/root/.nix-profile`；`/opt/judge-rootfs` 保留为兼容链接，0.1.x 的 `config/mount.yaml` 仍可使用。
+- 构建期的 `sysctl -p` 由临时替身跳过，内核参数需在 Docker 宿主机配置；`pm2 startup` 和 PM2 进程状态不用于容器运行。
+- Compose 改为只读挂载单个 `config/judge.yaml`，文件不存在时直接报错；沙箱挂载默认使用镜像内置配置。已自定义 `config/mount.yaml` 的部署需在 `volumes` 中另行挂载该文件。
+
+升级时将 `.env` 的 `JUDGE_IMAGE` 改为 `ghcr.io/albert-li-sz/hydrojudge-docker:0.2.0`，并同步更新 `docker-compose.yml`。题目缓存卷保留；HydroJudge 版本变化，旧编译缓存会自动重建。
+
 ## 0.1.1 — 2026-10-30
 
 - 各主站独立初始化和重试，单站登录失败不再阻塞其他站点。

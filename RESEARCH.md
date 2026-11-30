@@ -1,6 +1,6 @@
 # Hydro 独立评测机 amd64 镜像研究
 
-> 本文保留初始研究时的结论。后续实现与验证状态见 [README](README.md) 和 [测试报告](TEST_REPORT.md)。
+> 本文保留初始研究时的结论。0.2.0 起镜像改为在构建时直接执行官方 `setup.sh --judge`，见 [CHANGELOG](CHANGELOG.md)。后续实现与验证状态见 [README](README.md) 和 [测试报告](TEST_REPORT.md)。
 
 研究日期：2026 年 10 月 27 日
 

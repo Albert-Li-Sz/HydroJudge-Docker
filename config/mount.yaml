@@ -1,27 +1,28 @@
 # These sources belong to the judge container, not the Docker host.
+# /root/.nix-profile is the Nix profile created by the official setup.sh --judge installer.
 mount:
   - type: bind
-    source: /opt/judge-rootfs/bin
+    source: /root/.nix-profile/bin
     target: /bin
     readonly: true
   - type: bind
-    source: /opt/judge-rootfs/bin
+    source: /root/.nix-profile/bin
     target: /usr/bin
     readonly: true
   - type: bind
-    source: /opt/judge-rootfs/lib
+    source: /root/.nix-profile/lib
     target: /lib
     readonly: true
   - type: bind
-    source: /opt/judge-rootfs/include
+    source: /root/.nix-profile/include
     target: /include
     readonly: true
   - type: bind
-    source: /opt/judge-rootfs/share
+    source: /root/.nix-profile/share
     target: /share
     readonly: true
   - type: bind
-    source: /opt/judge-rootfs/etc
+    source: /root/.nix-profile/etc
     target: /etc
     readonly: true
   - type: bind

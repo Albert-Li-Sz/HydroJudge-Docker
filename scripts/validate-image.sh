@@ -62,6 +62,9 @@ done
 docker run --rm --platform linux/amd64 \
   -v "$project_dir/tests/integration:/tests:ro" \
   hydrojudge:validation node /tests/client-session.cjs | tee .local-test/qa/client-session.log
+docker run --rm --platform linux/amd64 \
+  -v "$project_dir/tests/integration:/tests:ro" \
+  hydrojudge:validation node /tests/retry-growth.cjs | tee .local-test/qa/client-retry-growth.log
 python3 -B tests/integration/run.py prepare --profile defaults
 "${compose[@]}" up -d --build --wait --wait-timeout 180 mongo site
 python3 -B tests/integration/configure-site.py
@@ -69,7 +72,7 @@ docker run --rm --platform linux/amd64 --network "$network" \
   -v "$project_dir/.local-test/qa:/qa:ro" \
   -v "$project_dir/tests/integration:/tests:ro" \
   hydrojudge:validation node /tests/site-language-config.cjs | tee .local-test/qa/site-languages.json
-legacy_image=ghcr.io/albert-li-sz/hydrojudge-docker:0.1.0
+legacy_image=ghcr.io/albert-li-sz/hydrojudge-docker:0.1.1
 docker pull --platform linux/amd64 "$legacy_image"
 HYDRO_VALIDATION_JUDGE_IMAGE="$legacy_image" "${compose[@]}" up -d --no-build --wait --wait-timeout 180 judge
 python3 -B tests/integration/run.py run --only 'C AC' --only 'Special checker accepts alternative' --only 'Interactive AC'
@@ -86,7 +89,8 @@ qa = Path('.local-test/qa')
 before = json.loads((qa / 'cache-upgrade-before.json').read_text())
 after = json.loads((qa / 'cache-upgrade-after.json').read_text())
 assert before['dataSha256'] == after['dataSha256'], 'Upgrade modified or lost cached testdata'
-print('PASS: upgrade from 0.1.0 preserves testdata and migrates compiled checker/interactor caches')
+assert not set(after['cacheKeys']) & set(before['cacheKeys']), 'Compiled caches from the previous HydroJudge were reused'
+print('PASS: upgrade from 0.1.1 preserves testdata and rebuilds compiled checker/interactor caches')
 PY
 
 for probe in sandbox-probe sandbox-languages sandbox-output sandbox-fileio-memory sandbox-process-limit sandbox-cache; do

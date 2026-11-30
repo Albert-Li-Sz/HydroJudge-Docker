@@ -9,6 +9,7 @@ assert.ok(['before', 'after'].includes(phase));
 const root = '/var/cache/hydrojudge';
 const dataSha256 = {};
 let cachedPrograms = 0;
+const cacheKeys = [];
 function visit(folder) {
   for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
     const file = path.join(folder, entry.name);
@@ -17,8 +18,9 @@ function visit(folder) {
       const etags = JSON.parse(fs.readFileSync(file, 'utf8'));
       for (const [name, program] of Object.entries(etags['*cache'] || {})) {
         cachedPrograms++;
-        if (phase === 'before') assert.equal(program.cacheKey, undefined, 'Expected the released 0.1.0 cache format');
-        else assert.match(program.cacheKey, /^[a-f0-9]{32}$/, `Unmigrated ${name} cache`);
+        // Released 0.1.1 caches are keyed for HydroJudge 4.0.6; 0.1.0 caches have no key.
+        if (phase === 'after') assert.match(program.cacheKey, /^[a-f0-9]{32}$/, `Unmigrated ${name} cache`);
+        cacheKeys.push(program.cacheKey || null);
         for (const input of Object.values(program.copyIn)) {
           if (input.src) assert.ok(fs.existsSync(input.src), 'Persisted executable must exist');
         }
@@ -32,4 +34,4 @@ function visit(folder) {
 }
 visit(root);
 assert.ok(cachedPrograms >= 2, 'The upgrade fixture must include a checker and interactor');
-console.log(JSON.stringify({ passed: true, phase, cachedPrograms, dataSha256 }, null, 2));
+console.log(JSON.stringify({ passed: true, phase, cachedPrograms, cacheKeys: cacheKeys.sort(), dataSha256 }, null, 2));
